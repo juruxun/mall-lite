@@ -5,6 +5,7 @@ import com.blake.malllite.admin.dto.ProductAdminCreateDto;
 import com.blake.malllite.admin.dto.ProductAdminPageDto;
 import com.blake.malllite.admin.dto.ProductAdminUpdateDto;
 import com.blake.malllite.admin.dto.ProductStatusDto;
+import com.blake.malllite.admin.vo.AdminOrderDetailVo;
 import com.blake.malllite.admin.vo.ProductAdminVo;
 import com.blake.malllite.dto.ProductUpdateDto;
 
@@ -19,5 +20,6 @@ public interface AdminProductService {
     void upDateProduct(ProductAdminUpdateDto dto);
     void updateStatus(ProductStatusDto dto);
     void deleteProduct(Long id);
+
 
 }
