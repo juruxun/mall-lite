@@ -3,6 +3,8 @@ package com.blake.malllite.service.iml;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.blake.malllite.common.Result;
+import com.blake.malllite.common.ResultCode;
+import com.blake.malllite.common.excetion.BusinessException;
 import com.blake.malllite.dto.ProductDto;
 import com.blake.malllite.dto.ProductPageDto;
 import com.blake.malllite.dto.ProductUpdateDto;
@@ -16,9 +18,8 @@ import com.blake.malllite.vo.ProductPageVo;
 import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
-
-
 import java.util.List;
+
 @Service
 public class ProductServiceImpl implements ProductService {
     @Resource
@@ -35,7 +36,7 @@ public class ProductServiceImpl implements ProductService {
     public Result<ProductDetailVo> getProductById(Long id) {
         Product product = productMapper.selectById(id);
         if (product==null){
-            return Result.failed("商品不存在");
+            return Result.error(ResultCode.NOT_FOUND,"商品不存在");
         }
         //查询分类
         Category category = categoryMapper.selectById(product.getCategoryId());
@@ -106,11 +107,11 @@ public class ProductServiceImpl implements ProductService {
 
          Product product = productMapper.selectById(dto.getId());
          if (product==null){
-            throw  new RuntimeException("商品不存在");
+            throw  new BusinessException("商品不存在");
          }
         Category category = categoryMapper.selectById(dto.getCategoryId());
          if (category ==null){
-             throw new RuntimeException("商品分类不存在");
+             throw new BusinessException("商品分类不存在");
          }
         Product updateProduct = new Product();
         BeanUtils.copyProperties(dto, updateProduct);
@@ -123,12 +124,12 @@ public class ProductServiceImpl implements ProductService {
     public void deleteProduct(Long id) {
         Product product =productMapper.selectById(id);
         if (product==null){
-            throw new RuntimeException("商品不存在");
+            throw new BusinessException("商品不存在");
         }
         int result = productMapper.deleteById(id);
 
         if(result==0){
-            throw new RuntimeException("删除失败");
+            throw new BusinessException("删除失败");
         }
 
 

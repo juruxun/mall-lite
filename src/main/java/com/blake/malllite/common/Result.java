@@ -29,12 +29,23 @@ public class Result<T> {
                 data
         );
     }
-    public static <T> Result<T> error(Integer code, String message){
-        return new Result<>(code,message,null);
+    //固定错误
+    public static <T> Result<T> error(ResultCode resultCode){
+        return new Result<>(resultCode.getCode(), resultCode.getMessage(),null);
+    }
+    //自定义错误
+    public static <T> Result<T> error(ResultCode resultCode,String message){
 
+        return new Result<>(
+                resultCode.getCode(),
+                message,
+                null
+        );
     }
 
 
+
+    @Deprecated
     public static <T> Result<T> failed (String message){
         return new Result<>(
                 ResultCode.FAILED.getCode(),

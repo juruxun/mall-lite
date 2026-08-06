@@ -1,0 +1,4 @@
+#  保存本地环境：
+MYSQL_URL: jdbc:mysql://localhost:3306/mall_lite
+MYSQL_USERNAME: root
+MYSQL_PASSWORD: 123456

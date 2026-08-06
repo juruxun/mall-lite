@@ -13,6 +13,12 @@ public class JwtInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
                              Object handler)throws Exception{
 
+        String uri=request.getRequestURI();
+        //测试异常接口放行
+        if(uri.equals("/error")){
+            return true;
+        }
+
         //获取请求头
     String token = request.getHeader("Authorization");
 
@@ -31,10 +37,13 @@ public class JwtInterceptor implements HandlerInterceptor {
         try {
          //解析token
          Claims claims = JwtUtil.parseToken(token);
+            System.out.println("解析出的 Claims 内容为: " + claims);
         //获取用户Id
-         Long userId=claims.get("userId", Long.class);
+            Object userIdObj = claims.get("userId");
+            Long userId = userIdObj != null ? ((Number) userIdObj).longValue() : null;
          //保存用户信息
          UserHolder.saveUser(userId);
+         request.setAttribute("USER_ID",userId);
          return  true;
      }catch (Exception e){
             e.printStackTrace();

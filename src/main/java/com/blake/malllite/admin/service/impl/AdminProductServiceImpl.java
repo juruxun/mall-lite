@@ -1,6 +1,6 @@
 package com.blake.malllite.admin.service.impl;
 
-import ch.qos.logback.core.util.StringUtil;
+import org.springframework.util.StringUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.blake.malllite.admin.dto.ProductAdminCreateDto;
@@ -9,18 +9,20 @@ import com.blake.malllite.admin.dto.ProductAdminUpdateDto;
 import com.blake.malllite.admin.dto.ProductStatusDto;
 import com.blake.malllite.admin.vo.AdminOrderDetailVo;
 import com.blake.malllite.admin.vo.ProductAdminVo;
+import com.blake.malllite.common.excetion.BusinessException;
 import com.blake.malllite.entity.Category;
 import com.blake.malllite.entity.Product;
 import com.blake.malllite.mapper.CategoryMapper;
 import com.blake.malllite.mapper.ProductMapper;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
 import java.util.stream.Stream;
-
+@Slf4j
 @Service
 public class AdminProductServiceImpl implements AdminProductService{
     @Resource
@@ -61,7 +63,7 @@ public class AdminProductServiceImpl implements AdminProductService{
         //第一步：判断分类是否存在
         Category category =categoryMapper.selectById(dto.getCategoryId());
         if (category==null){
-            throw new RuntimeException("商品分类不存在");
+            throw new BusinessException("商品分类不存在");
         }
         //第二步：商品名称不能重复
         LambdaQueryWrapper<Product> wrapper =new LambdaQueryWrapper<>();
@@ -69,7 +71,7 @@ public class AdminProductServiceImpl implements AdminProductService{
         //查询
         Product exit =productMapper.selectOne(wrapper);
         if (exit!=null){
-        throw new RuntimeException("商品已存在");
+        throw new BusinessException("商品已存在");
         }
         //商品不存在则添加，将DTO的商品字段复制到Product
         Product product = new Product();
@@ -86,12 +88,12 @@ public class AdminProductServiceImpl implements AdminProductService{
         //查询商品
         Product product = productMapper.selectById(dto.getId());
         if (product==null){
-            throw new RuntimeException("该商品不存在");
+            throw new BusinessException("该商品不存在");
         }
         //校验分类;因为修改可能要改别商品的分类如：手机修改为平板
         Category category = categoryMapper.selectById(dto.getCategoryId());
         if (category==null){
-            throw new RuntimeException("该分类不存在");
+            throw new BusinessException("该分类不存在");
         }
         //商品名称重复性查验：修改商品自己不能算重复
         LambdaQueryWrapper<Product> wrapper =
@@ -104,10 +106,11 @@ public class AdminProductServiceImpl implements AdminProductService{
         //必须查询同名数据+排除自己，否则自己修改自己会误判重复。
         Product exist = productMapper.selectOne(wrapper);
         if (exist!=null){
-            throw new RuntimeException("该商品名称已存在");
+            throw new BusinessException("该商品名称已存在");
         }
         BeanUtils.copyProperties(dto,product);
         productMapper.updateById(product);
+        log.info("管理员修改商品成功");
 
     }
 
@@ -117,11 +120,11 @@ public class AdminProductServiceImpl implements AdminProductService{
         //判断商品
         Product product = productMapper.selectById(dto.getId());
         if (product==null){
-            throw new RuntimeException("商品不存在");
+            throw new BusinessException("商品不存在");
         }
         //状态合法性校验
         if (dto.getStatus()!=0&&dto.getStatus()!=1){
-            throw new RuntimeException("非法商品状态");
+            throw new BusinessException("非法商品状态");
         }
         //修改状态
         product.setStatus(dto.getStatus());
@@ -132,11 +135,11 @@ public class AdminProductServiceImpl implements AdminProductService{
     public void deleteProduct(Long id) {
         Product product = productMapper.selectById(id);
         if (product==null){
-            throw new RuntimeException("商品不存在");
+            throw new BusinessException("商品不存在");
         }
         //判断商品状态
         if (product.getStatus()==1){
-            throw new RuntimeException("商品已上架，不能删除");
+            throw new BusinessException("商品已上架，不能删除");
         }
         product.setDeleted(0);
         productMapper.updateById(product);

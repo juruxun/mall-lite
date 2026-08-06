@@ -8,12 +8,11 @@ import com.blake.malllite.admin.vo.AdminOrderDetailVo;
 import com.blake.malllite.admin.vo.AdminOrderVo;
 import com.blake.malllite.common.Result;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
-
-@RestController("/admin/order")
+import org.junit.jupiter.api.Tag;
+import org.springframework.web.bind.annotation.*;
+@Tag("后台订单管理")
+@RestController
+@RequestMapping("/admin/order")
 public class AdminOrderController {
     @Resource
     private AdminOrderService adminOrderService;
@@ -21,7 +20,7 @@ public class AdminOrderController {
     public Result<Page<AdminOrderVo>> list(AdminOrderPageDto dto){
         return Result.success(adminOrderService.page(dto));
     }
-    @GetMapping("{/id}")
+    @GetMapping("/{id}")
     public Result<AdminOrderDetailVo> getDetail(@PathVariable Long id){
         return Result.success(adminOrderService.getDetail(id));
     }

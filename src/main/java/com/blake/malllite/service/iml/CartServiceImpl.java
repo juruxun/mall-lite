@@ -2,6 +2,7 @@ package com.blake.malllite.service.iml;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.blake.malllite.common.UserHolder;
+import com.blake.malllite.common.excetion.BusinessException;
 import com.blake.malllite.dto.CartAddDto;
 import com.blake.malllite.dto.CartUpdateDto;
 import com.blake.malllite.entity.Cart;
@@ -12,13 +13,14 @@ import com.blake.malllite.service.CartService;
 
 import com.blake.malllite.vo.CartDetailVo;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-
+@Slf4j
 @Service
 public class CartServiceImpl implements CartService {
     @Resource
@@ -29,9 +31,10 @@ public class CartServiceImpl implements CartService {
     @Override
     public void addCart(CartAddDto cartAddDto) {
         Long userID= UserHolder.getUser();
+        log.info("开始添加购物车,userID={}",userID);
         Product product = productMapper.selectById(cartAddDto.getProductId());
         if (product==null){
-             throw  new RuntimeException("商品不存在");
+             throw  new BusinessException("商品不存在");
         }
         /*
         * 查询购物车是否已有商品LambdaQueryWrapper<Cart> wrapper = new LambdaQueryWrapper<>();
@@ -95,14 +98,14 @@ public class CartServiceImpl implements CartService {
         Long userId = UserHolder.getUser();
         Cart cart = cartMapper.selectById(dto.getId());
         if (cart==null){
-            throw new RuntimeException("当前购物车不存在");
+            throw new BusinessException("当前购物车不存在");
         }
         if (!cart.getUserId().equals(userId)){
-            throw new RuntimeException("无修改权限");
+            throw new BusinessException("无修改权限");
         }
         Integer quantity = dto.getQuantity();
         if (quantity==null||quantity<=0){
-            throw new RuntimeException("商品数量必须大于0");
+            throw new BusinessException("商品数量必须大于0");
         }
         cart.setQuantity(quantity);
         cartMapper.updateById(cart);
@@ -113,10 +116,10 @@ public class CartServiceImpl implements CartService {
         Long userId = UserHolder.getUser();
         Cart cart = cartMapper.selectById(id);
         if (cart==null){
-            throw new RuntimeException("购物车不存在");
+            throw new BusinessException("购物车不存在");
         }
         if (!cart.getUserId().equals(userId)){
-            throw new RuntimeException("无修改权限");
+            throw new BusinessException("无修改权限");
         }
         cartMapper.deleteById(id);
 

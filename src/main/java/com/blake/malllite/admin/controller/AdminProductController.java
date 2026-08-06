@@ -11,8 +11,10 @@ import com.blake.malllite.admin.vo.ProductAdminVo;
 import com.blake.malllite.common.Result;
 import com.blake.malllite.mapper.ProductMapper;
 import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
+import org.junit.jupiter.api.Tag;
 import org.springframework.web.bind.annotation.*;
-
+@Tag("后台商品管理")
 @RestController
 @RequestMapping("/admin/product")
 public class AdminProductController {
@@ -24,17 +26,17 @@ public class AdminProductController {
     public Result<Page<ProductAdminVo>> list(ProductAdminPageDto dto) {
         return Result.success(adminProductService.page(dto));
     }
-    @PostMapping
-    public Result<Void> addProduct(@RequestBody ProductAdminCreateDto dto){
+    @PostMapping("/add")
+    public Result<Void> addProduct(@Valid @RequestBody ProductAdminCreateDto dto){
      adminProductService.addProduct(dto);
      return Result.success(null);
     }
     @PutMapping
-    public Result<Void> updateProduct(@RequestBody ProductAdminUpdateDto dto){
+    public Result<Void> updateProduct(@Valid @RequestBody ProductAdminUpdateDto dto){
         adminProductService.upDateProduct(dto);
         return Result.success(null);
     }
-    @PutMapping
+    @PutMapping("/status")
     public Result<Void>updateStatus(@RequestBody ProductStatusDto dto){
         adminProductService.updateStatus(dto);
         return Result.success(null);

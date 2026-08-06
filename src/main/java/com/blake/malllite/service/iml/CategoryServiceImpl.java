@@ -2,6 +2,7 @@ package com.blake.malllite.service.iml;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.blake.malllite.common.Result;
+import com.blake.malllite.common.excetion.BusinessException;
 import com.blake.malllite.dto.CategoryCreateDto;
 import com.blake.malllite.dto.CategoryUpdateDto;
 import com.blake.malllite.entity.Category;
@@ -46,7 +47,7 @@ public class CategoryServiceImpl implements CategoryService {
         wrapper.eq(Category::getName,dto.getName());
         Category existCategory = categoryMapper.selectOne(wrapper);
         if (existCategory!=null){
-            throw new RuntimeException("分类已存在");
+            throw new BusinessException("分类已存在");
         }
         Category category= new Category();
         BeanUtils.copyProperties(dto,category);
@@ -59,7 +60,7 @@ public class CategoryServiceImpl implements CategoryService {
     public void updateCategory(CategoryUpdateDto dto) {
         Category category =categoryMapper.selectById(dto.getId());
         if (category==null){
-            throw new RuntimeException("分类不存在");
+            throw new BusinessException("分类不存在");
         }
         LambdaQueryWrapper<Category> wrapper =new LambdaQueryWrapper<>();
         wrapper.eq(Category::getName,dto.getName());
@@ -69,7 +70,7 @@ public class CategoryServiceImpl implements CategoryService {
                 categoryMapper.selectOne(wrapper);
         if(existCategory != null){
 
-            throw new RuntimeException("分类名称已存在");
+            throw new BusinessException("分类名称已存在");
 
         }
 
@@ -84,13 +85,13 @@ public class CategoryServiceImpl implements CategoryService {
     public void deleteCategory(Long id) {
         Category category =categoryMapper.selectById(id);
         if (category==null){
-            throw new RuntimeException("分类不存在");
+            throw new BusinessException("分类不存在");
         }
         LambdaQueryWrapper<Product> wrapper =new LambdaQueryWrapper<>();
          wrapper.eq(Product::getCategoryId, id);
          Long count = productMapper.selectCount(wrapper);
          if (count>0){
-             throw new RuntimeException("该分类下存在商品,无法删除");
+             throw new BusinessException("该分类下存在商品,无法删除");
          }
         categoryMapper.deleteById(id);
     }

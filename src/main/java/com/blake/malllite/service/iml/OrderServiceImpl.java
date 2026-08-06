@@ -3,6 +3,7 @@ package com.blake.malllite.service.iml;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.blake.malllite.common.Result;
 import com.blake.malllite.common.UserHolder;
+import com.blake.malllite.common.excetion.BusinessException;
 import com.blake.malllite.dto.OrderStatusUpdateDto;
 import com.blake.malllite.entity.Cart;
 import com.blake.malllite.entity.Order;
@@ -16,6 +17,7 @@ import com.blake.malllite.service.OrderService;
 import com.blake.malllite.vo.OrderDetailVo;
 import com.blake.malllite.vo.OrderListVo;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-
+@Slf4j
 @Service
 public class OrderServiceImpl implements OrderService {
     @Resource
@@ -41,6 +43,8 @@ public class OrderServiceImpl implements OrderService {
     public Result<String> addOrder() {
         // 1. 获取当前登录用户
         Long userId = UserHolder.getUser();
+        //添加日志（订单创建日志）
+        log.info("用户开始创建订单,userId={}",userId);
         // 2. 查询当前用户购物车
         LambdaQueryWrapper<Cart> cartWrapper =
                 new LambdaQueryWrapper<>();
@@ -49,7 +53,7 @@ public class OrderServiceImpl implements OrderService {
                 cartMapper.selectList(cartWrapper);
         // 3. 判断购物车是否为空
         if(carts.isEmpty()){
-            throw new RuntimeException("购物车为空");
+            throw new BusinessException("购物车为空");
         }
         // 保存订单总金额
         BigDecimal totalAmount = BigDecimal.ZERO;
@@ -65,7 +69,7 @@ public class OrderServiceImpl implements OrderService {
                     );
             // 商品不存在判断
             if(product==null){
-                throw new RuntimeException(
+                throw new BusinessException(
                         "商品不存在"
                 );
             }
@@ -141,8 +145,12 @@ public class OrderServiceImpl implements OrderService {
         }
         // 9. 清空购物车
         cartMapper.delete(cartWrapper);
+        //日志
+        log.info("订单创建成功,orderId={}",order.getId());
+
         // 10. 返回订单号
         return Result.success(orderNo);
+
     }
 
     @Override
@@ -179,11 +187,11 @@ public class OrderServiceImpl implements OrderService {
         Long userId = UserHolder.getUser();
         Order order = orderMapper.selectById(id);
         if (order==null){
-            throw new RuntimeException("订单不存在");
+            throw new BusinessException("订单不存在");
         }
         //权限判断(订单归属校验，确认order中的用户id和当前用户的id相同)
         if (!order.getUserId().equals(userId)){
-            throw new RuntimeException("无权限查看该订单");
+            throw new BusinessException("无权限查看该订单");
         }
 
         LambdaQueryWrapper<OrderItem> wrapper =new LambdaQueryWrapper<>();
@@ -213,18 +221,18 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderMapper.selectOne(wrapper);
 
         if(order==null){
-            throw new RuntimeException("订单不存在");
+            throw new BusinessException("订单不存在");
         }
         //状态校验
         if(order.getStatus()!=0){
-            throw new RuntimeException(
+            throw new BusinessException(
                     "当前订单状态不能修改"
             );
 
         }
         if(dto.getStatus()!=1
                 && dto.getStatus()!=2){
-            throw new RuntimeException("非法状态");
+            throw new BusinessException("非法状态");
         }
         //状态修改
         order.setStatus(dto.getStatus());
@@ -243,10 +251,10 @@ public class OrderServiceImpl implements OrderService {
        wrapper.eq(Order::getUserId,userId).eq(Order::getId,id);
         Order order = orderMapper.selectOne(wrapper);
         if (order==null){
-            throw new RuntimeException("订单不存在");
+            throw new BusinessException("订单不存在");
         }
         if (order.getStatus()!=1){
-            throw new RuntimeException("当前订单状态不能删除");
+            throw new BusinessException("当前订单状态不能删除");
         }
         LambdaQueryWrapper<OrderItem> oderItemWrapper = new LambdaQueryWrapper<>();
         oderItemWrapper.eq(OrderItem::getOrderId,id);
@@ -261,13 +269,13 @@ public class OrderServiceImpl implements OrderService {
         Long userId = UserHolder.getUser();
         Order order = orderMapper.selectById(id);
         if (order==null){
-            throw new RuntimeException("订单不存在");
+            throw new BusinessException("订单不存在");
         }
         if (!order.getUserId().equals(userId)){
-            throw new  RuntimeException("无权限取消订单");
+            throw new  BusinessException("无权限取消订单");
         }
         if (order.getStatus()!=0){
-            throw new RuntimeException("当前订单状态无法取消订单");
+            throw new BusinessException("当前订单状态无法取消订单");
         }
         order.setStatus(2);
         orderMapper.updateById(order);
