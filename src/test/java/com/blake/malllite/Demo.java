@@ -10,8 +10,8 @@ public class Demo {
     public static void main(String[] args) {
         // 1. 基础配置
         String endpoint = "https://oss-cn-beijing.aliyuncs.com"; // 你的 Endpoint
-        String accessKeyId = "LTAI5t8vUH59csk9vnVCEmAr";               // 你的 AccessKey ID
-        String accessKeySecret = "bRRdl4Y28rNaj2FI9yrJ1lydW4OoWh";       // 你的 AccessKey Secret
+        String accessKeyId = "YOUR_ACCESS_KEY_ID" ;//"LTAI5t8vUH59csk9vnVCEmAr";               // 你的 AccessKey ID
+        String accessKeySecret = "YOUR_ACCESS_KEY_SECRET";       // 你的 AccessKey Secret "bRRdl4Y28rNaj2FI9yrJ1lydW4OoWh"
 
         String bucketName = "java-lis-ai";
         String objectName = "001.png";                          // 上传到 OSS 后的文件名
